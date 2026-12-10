@@ -253,12 +253,13 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- verrou jusqu'à samedi 15h (heure de Paris) ---------- */
 const UNLOCK=Date.UTC(2026,11,12,14,0,0);
-const lock=$("lock"),preview=location.hash==="#apercu";
+const lock=$("lock");const preview0=()=>/apercu/i.test(location.hash+location.search);
 const prevVals={};const setNum=(id,v)=>{const el=$(id);if(prevVals[id]!==v){el.textContent=v;el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick");prevVals[id]=v}};
 function lockTick(){const s=Math.floor((UNLOCK-Date.now())/1000);
-  if(s<=0||preview){lock.classList.add("unlocked");$("lockstamp").innerHTML="C'EST L'HEURE !<br>♥";return false}
+  if(s<=0||preview0()){lock.classList.add("unlocked");$("lockstamp").innerHTML="C'EST L'HEURE !<br>♥";return false}
   setNum("lj",Math.floor(s/86400));setNum("lh",String(Math.floor(s%86400/3600)).padStart(2,"0"));setNum("lm",String(Math.floor(s%3600/60)).padStart(2,"0"));setNum("ls",String(s%60).padStart(2,"0"));return true}
 if(lockTick()){const lt=setInterval(()=>{if(!lockTick()){clearInterval(lt);buzz([40,60,40])}},1000)}
+addEventListener("hashchange",lockTick);
 $("openBtn").addEventListener("click",()=>{buzz(30);lock.classList.add("gone")});
 /* ---------- pages ---------- */
 const pages=[...document.querySelectorAll(".page")];let pg=0;
